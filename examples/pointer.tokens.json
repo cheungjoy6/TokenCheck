@@ -1,0 +1,1 @@
+{"colors":{"$type":"color","base":{"$value":{"colorSpace":"srgb","components":[0.2,0.25,0.3]}}},"firstChannel":{"$type":"number","$value":{"$ref":"#/colors/base/$value/components/0"}}}

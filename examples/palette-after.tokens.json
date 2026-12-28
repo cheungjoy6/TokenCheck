@@ -1,0 +1,34 @@
+{
+  "palette": {
+    "$type": "color",
+    "ink": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16,
+          0.24,
+          0.4
+        ],
+        "alpha": 0.75
+      }
+    }
+  },
+  "canvas": {
+    "$value": "{palette.ink}"
+  },
+  "red-channel": {
+    "$type": "number",
+    "$value": {
+      "$ref": "#/palette/ink/$value/components/0"
+    }
+  },
+  "overlay-opacity": {
+    "$type": "number",
+    "$value": {
+      "$ref": "#/palette/ink/$value/alpha"
+    }
+  },
+  "dialog-opacity": {
+    "$value": "{overlay-opacity}"
+  }
+}
