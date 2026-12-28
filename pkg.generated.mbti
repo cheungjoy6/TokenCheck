@@ -1,0 +1,41 @@
+// Generated file, DON'T EDIT IT
+package "cheungjoy6/tokencheck"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn diff(String, String) -> DiffResult raise @json.ParseError
+
+pub fn impacted(String, Array[String]) -> Array[String] raise @json.ParseError
+
+pub fn lint(String) -> Array[Diagnostic] raise @json.ParseError
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Diagnostic {
+  code : String
+  path : String
+  detail : String
+}
+
+pub(all) enum DiffResult {
+  Valid(Drift)
+  Invalid(Array[Diagnostic], Array[Diagnostic])
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Drift {
+  added : Array[String]
+  removed : Array[String]
+  changed : Array[String]
+  impacted : Array[String]
+}
+
+// Type aliases
+
+// Traits
