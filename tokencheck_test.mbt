@@ -265,3 +265,109 @@ test "node-level pointer explicitly rejected rather than silently losing referen
   assert_eq(ds.length(), 1)
   assert_eq(ds[0].code, "unsupported_node_ref")
 }
+
+///|
+test "deep alias chain resolves and impact reaches every layer" {
+  let js =
+    #|{"base":{"$type":"number","$value":1},"l1":{"$value":"{base}"},"l2":{"$value":"{l1}"},"l3":{"$value":"{l2}"},"l4":{"$value":"{l3}"},"l5":{"$value":"{l4}"},"l6":{"$value":"{l5}"},"l7":{"$value":"{l6}"},"l8":{"$value":"{l7}"}}
+  assert_eq(@tokencheck.lint(js).length(), 0)
+  assert_eq(@tokencheck.impacted(js, ["base"]), [
+    "l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8",
+  ])
+}
+
+///|
+test "self alias is a cycle" {
+  let js =
+    #|{"a":{"$value":"{a}"}}
+  let ds = @tokencheck.lint(js)
+  assert_eq(ds.length(), 1)
+  assert_eq(ds[0].code, "alias_cycle")
+}
+
+///|
+test "missing reference reports the full nested path" {
+  let js =
+    #|{"group":{"inner":{"text":{"$value":"{group.missing}"}}}}
+  let ds = @tokencheck.lint(js)
+  assert_eq(ds.length(), 1)
+  assert_eq(ds[0].code, "missing_reference")
+  assert_eq(ds[0].path, "group.inner.text")
+  assert_eq(ds[0].detail, "group.missing")
+}
+
+///|
+test "malformed aliases are rejected, not treated as literals" {
+  let js =
+    #|{"a":{"$type":"number","$value":"{b"},"b":{"$type":"number","$value":"{}"},"c":{"$type":"number","$value":"{.d}"}}
+  let ds = @tokencheck.lint(js)
+  assert_eq(ds.length(), 3)
+  assert_eq(ds[0].code, "malformed_alias")
+  assert_eq(ds[1].code, "malformed_alias")
+  assert_eq(ds[2].code, "malformed_alias")
+}
+
+///|
+test "non-alias token without any type is rejected" {
+  let js =
+    #|{"a":{"$value":5}}
+  let ds = @tokencheck.lint(js)
+  assert_eq(ds.length(), 1)
+  assert_eq(ds[0].code, "missing_type")
+}
+
+///|
+test "non-string $type is rejected" {
+  let js =
+    #|{"a":{"$type":5,"$value":1}}
+  let ds = @tokencheck.lint(js)
+  assert_eq(ds.length(), 2)
+  assert_eq(ds[0].code, "invalid_type")
+  assert_eq(ds[1].code, "missing_type")
+}
+
+///|
+test "token cannot also be a group" {
+  let js =
+    #|{"a":{"$type":"number","$value":1,"child":{"$value":2}}}
+  let ds = @tokencheck.lint(js)
+  assert_eq(ds.length(), 1)
+  assert_eq(ds[0].code, "token_group_mixed")
+  assert_eq(ds[0].path, "a.child")
+}
+
+///|
+test "root must be a group, not a token" {
+  let js =
+    #|{"$type":"number","$value":1}
+  let ds = @tokencheck.lint(js)
+  assert_eq(ds.length(), 1)
+  assert_eq(ds[0].code, "invalid_root_token")
+}
+
+///|
+test "empty document is clean" {
+  assert_eq(@tokencheck.lint("{}").length(), 0)
+}
+
+///|
+test "impact with several changes is deduplicated and sorted" {
+  let js =
+    #|{"a":{"$type":"number","$value":1},"b":{"$type":"number","$value":2},"both":{"$type":"typography","$value":{"fontSize":"{a}","lineHeight":"{b}"}},"onlyA":{"$value":"{a}"}}
+  assert_eq(@tokencheck.impacted(js, ["b", "a", "a"]), ["both", "onlyA"])
+}
+
+///|
+test "diff of identical files reports nothing" {
+  let js =
+    #|{"a":{"$type":"number","$value":1},"b":{"$value":"{a}"}}
+  match @tokencheck.diff(js, js) {
+    Valid(d) => {
+      assert_eq(d.added.length(), 0)
+      assert_eq(d.removed.length(), 0)
+      assert_eq(d.changed.length(), 0)
+      assert_eq(d.impacted.length(), 0)
+    }
+    _ => abort("Unexpected invalid input")
+  }
+}
