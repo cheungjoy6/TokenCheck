@@ -15,7 +15,7 @@ jobs:
         # macOS arm64 runner 容量长期抢不到（15 分钟未 acquired 被取消），
         # Intel mac 又不支持 MoonBit（darwin x64），暂时移除 macOS；
         # 容量恢复后把 macos-15 加回下面列表。
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, macos-15, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
