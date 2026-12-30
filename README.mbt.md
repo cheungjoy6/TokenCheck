@@ -53,6 +53,10 @@ moon run cmd/main --target native -- examples/valid.tokens.json --impact color.b
 
 # What changed, and what is affected, between two releases?
 moon run cmd/main --target native -- examples/valid.tokens.json --diff examples/updated.tokens.json
+
+# Full usage / version (exit 0)
+moon run cmd/main --target native -- --help
+moon run cmd/main --target native -- --version
 ```
 
 The `examples/palette-before.tokens.json` /
@@ -62,7 +66,7 @@ two opacity consumers are impacted, while the red-channel token is not.
 
 ## Tests / 测试
 
-- **28 unit tests** (`tokencheck_test.mbt`) covering alias resolution, cycle
+- **39 unit tests** (`tokencheck_test.mbt`) covering alias resolution, cycle
   detection, type checking, JSON Pointer references, impact analysis and
   release diff.
 - **128 deterministic end-to-end comparisons**
@@ -83,7 +87,10 @@ python3 tools/release_gate_benchmark.py _build/native/debug/build/cmd/main/main.
 ```
 
 CI (`.github/workflows/stable_check.yml`) runs `moon check`, format check
-and `moon test` (debug and release) on Linux, macOS and Windows.
+and `moon test` (debug and release) on Linux and Windows. macOS (arm64)
+was temporarily removed from the matrix when hosted runner capacity was
+unavailable — Intel mac has no MoonBit build — and will be re-added once
+capacity allows.
 
 ## How it differs / 与已有生态的区别
 
@@ -110,7 +117,7 @@ pointer.mbt             JSON Pointer reference indexing and cycles
 cmd/main/               native CLI entry point
 examples/               valid / broken / palette / pointer token files
 tools/                  regression and release-gate harnesses (Python)
-tokencheck_test.mbt     28 unit tests
+tokencheck_test.mbt     39 unit tests
 ```
 
 ## License

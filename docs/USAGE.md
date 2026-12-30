@@ -6,6 +6,8 @@ TokenCheck is a native CLI. Build and run it with the MoonBit toolchain:
 moon run cmd/main --target native -- <design-tokens.json>
 moon run cmd/main --target native -- <design-tokens.json> --impact <token-path>
 moon run cmd/main --target native -- <before.json> --diff <after.json>
+moon run cmd/main --target native -- --help     # full usage, exit 0
+moon run cmd/main --target native -- --version  # prints version, exit 0
 ```
 
 ## Check a token file

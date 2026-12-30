@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- CLI: `--help` / `-h` prints full usage (modes, exit codes, examples) and
+  `--version` / `-V` prints the version; invalid arguments now show the
+  full help before exiting with code 2.
+- Tests: 11 new edge cases (deep alias chains, self-alias cycle, nested
+  missing-reference paths, malformed aliases, missing/invalid `$type`,
+  token/group mixing, root token, empty document, multi-change impact
+  deduplication, identical-file diff) — 39 unit tests in total.
+- Docs: README/USAGE updated for the new flags and test count; CI platform
+  description corrected to Linux and Windows, with macOS arm64 pending
+  runner capacity.
+
 ## 0.1.0
 
 - Reference-integrity checking for a strict subset of the stable
